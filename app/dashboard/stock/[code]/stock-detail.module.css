@@ -1,0 +1,101 @@
+.container {
+    min-height: 100vh;
+    background-color: #E0E0E0;
+    /* Light grey background as per image */
+    display: flex;
+    flex-direction: column;
+    padding: var(--spacing-lg);
+    padding-bottom: 120px;
+}
+
+.header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: var(--spacing-xl);
+    position: relative;
+}
+
+.backButton {
+    position: absolute;
+    left: 0;
+    top: 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+}
+
+.titleContainer {
+    text-align: center;
+    margin-top: 10px;
+    /* Space for back button alignment */
+}
+
+.stockName {
+    font-size: 28px;
+    font-weight: 800;
+    color: #000;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+}
+
+.tickerSymbol {
+    font-size: 14px;
+    color: #666;
+    font-weight: 500;
+}
+
+.divider {
+    width: 100%;
+    height: 2px;
+    background-color: #666;
+    margin: var(--spacing-lg) 0;
+}
+
+.statsGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--spacing-md) var(--spacing-xl);
+    margin-bottom: var(--spacing-xl);
+}
+
+.statItem {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--spacing-sm);
+}
+
+.statLabel {
+    font-size: 16px;
+    font-weight: 700;
+    color: #333;
+}
+
+.statValue {
+    font-size: 16px;
+    color: #333;
+    font-weight: 500;
+}
+
+.chartContainer {
+    width: 100%;
+    height: 250px;
+    background-color: #999;
+    /* Darker grey for chart placeholder */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    margin-top: var(--spacing-lg);
+}
+
+.chartLabel {
+    font-size: 14px;
+    font-weight: 700;
+    color: #333;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}

@@ -1,0 +1,126 @@
+.overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: white;
+    /* Full screen modal as per screenshot */
+    z-index: 200;
+    padding: var(--spacing-lg);
+    display: flex;
+    flex-direction: column;
+}
+
+.card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: var(--spacing-xl);
+}
+
+.greeting h1 {
+    font-size: 40px;
+    font-weight: 800;
+    color: var(--color-text-heading);
+    line-height: 1.1;
+    margin: 0;
+}
+
+.logoContainer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.logo {
+    width: 80px;
+    height: 80px;
+    object-fit: contain;
+}
+
+.brandName {
+    font-family: serif;
+    color: var(--color-gold);
+    font-size: 14px;
+    font-style: italic;
+    margin-top: -5px;
+}
+
+.avatarSection {
+    display: flex;
+    justify-content: center;
+    margin-bottom: var(--spacing-xl);
+}
+
+.avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background-color: #E6E6FA;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 4px solid white;
+    box-shadow: var(--shadow-sm);
+}
+
+.formSection {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.label {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--color-text-heading);
+    margin-bottom: var(--spacing-md);
+}
+
+.input {
+    width: 100%;
+    max-width: 300px;
+    height: 50px;
+    background-color: #E0E0E0;
+    /* Light gray */
+    border: none;
+    border-radius: 0;
+    /* Rectangular as per screenshot */
+    text-align: center;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: var(--spacing-xl);
+}
+
+.uploadBox {
+    width: 60px;
+    height: 60px;
+    border: 2px solid #1C1C2E;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: var(--spacing-xxl);
+}
+
+.confirmBtn {
+    width: 100%;
+    max-width: 200px;
+    height: 50px;
+    background-color: var(--color-primary);
+    color: white;
+    border-radius: var(--radius-sm);
+    font-size: 16px;
+    font-weight: 600;
+    align-self: center;
+    margin-bottom: 40px;
+}

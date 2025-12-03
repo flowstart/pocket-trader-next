@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+:root {
+  /* Colors - Light Theme based on Screenshots */
+  --color-bg: #FFFFFF;
+  --color-surface: #F5F5F7;
+
+  /* Primary Blue (Buttons) */
+  --color-primary: #5869C3;
+  --color-primary-hover: #4654A3;
+
+  /* Icon Accents */
+  --color-accent-cyan: #8BE4F0;
+  --color-accent-blue: #5869C3;
+  --color-gold: #DAA520;
+
+  /* Text */
+  --color-text-heading: #1C1C2E;
+  /* Dark Navy/Black */
+  --color-text-body: #48484A;
+  --color-text-light: #8E8E93;
+  --color-text-white: #FFFFFF;
+
+  /* Spacing */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  --spacing-xxl: 48px;
+
+  /* Typography */
+  --font-family-base: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-size-xs: 12px;
+  --font-size-sm: 14px;
+  --font-size-md: 16px;
+  --font-size-lg: 20px;
+  --font-size-xl: 24px;
+  --font-size-xxl: 32px;
+
+  /* Radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 30px;
+
+  /* Shadows */
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 12px rgba(88, 105, 195, 0.2);
+  /* Blue tinted shadow for buttons */
+  --shadow-lg: 0 10px 25px rgba(88, 105, 195, 0.3);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--color-bg);
+  color: var(--color-text-body);
+  font-family: var(--font-family-base);
+  overflow-x: hidden;
+  user-select: none;
+  /* App-like feel */
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+button {
+  font-family: inherit;
+  border: none;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* Scrollbar hiding for clean mobile look */
+::-webkit-scrollbar {
+  width: 0px;
+  background: transparent;
+}

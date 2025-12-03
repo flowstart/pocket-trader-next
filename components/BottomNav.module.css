@@ -1,0 +1,54 @@
+.bottomNav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 80px;
+    background-color: black;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 0 var(--spacing-md);
+    border-top-left-radius: var(--radius-lg);
+    border-top-right-radius: var(--radius-lg);
+    z-index: 100;
+    padding-bottom: 20px;
+    /* Safe area for iPhone home bar */
+}
+
+.navItem {
+    color: #666;
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.2s;
+}
+
+.navItem.active {
+    color: #8BE4F0;
+    /* Cyan accent */
+}
+
+.centerButtonContainer {
+    position: relative;
+    top: -20px;
+}
+
+.centerButton {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    /* Cyan gradient */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 15px rgba(0, 242, 254, 0.4);
+    border: 4px solid black;
+    /* Match nav background to create cutout effect */
+}
+
+.centerButton:active {
+    transform: scale(0.95);
+}

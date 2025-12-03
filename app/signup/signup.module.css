@@ -1,0 +1,127 @@
+.container {
+    min-height: 100vh;
+    background-color: var(--color-bg);
+    display: flex;
+    flex-direction: column;
+    padding: var(--spacing-lg);
+}
+
+.header {
+    margin-bottom: var(--spacing-xl);
+}
+
+.backBtn {
+    padding: 0;
+}
+
+.content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.title {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--color-text-heading);
+    margin-bottom: var(--spacing-sm);
+}
+
+.subtitle {
+    font-size: 16px;
+    color: var(--color-text-body);
+    margin-bottom: var(--spacing-xl);
+    line-height: 1.4;
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-xl);
+}
+
+.inputGroup {
+    width: 100%;
+}
+
+.input {
+    width: 100%;
+    height: 56px;
+    background-color: #F0F8FF;
+    /* Light blue tint from screenshot */
+    border: none;
+    border-radius: var(--radius-md);
+    padding: 0 var(--spacing-md);
+    font-size: 16px;
+    color: var(--color-text-heading);
+    font-weight: 600;
+}
+
+.input::placeholder {
+    color: var(--color-text-heading);
+    font-weight: 700;
+}
+
+.input:focus {
+    outline: 2px solid var(--color-primary);
+    background-color: white;
+}
+
+.submitBtn {
+    width: 100%;
+    height: 56px;
+    background-color: var(--color-primary);
+    color: white;
+    border-radius: var(--radius-md);
+    font-size: 18px;
+    font-weight: 600;
+    margin-top: var(--spacing-md);
+    box-shadow: var(--shadow-md);
+}
+
+.submitBtn:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.error {
+    color: #FF453A;
+    font-size: 14px;
+    text-align: center;
+}
+
+.footer {
+    text-align: center;
+    color: var(--color-text-body);
+    font-size: 16px;
+    margin-bottom: auto;
+}
+
+.link {
+    color: var(--color-text-heading);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.logoContainer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: var(--spacing-xl);
+    margin-bottom: var(--spacing-lg);
+}
+
+.brandName {
+    color: var(--color-gold);
+    font-family: serif;
+    font-size: 24px;
+    margin-top: var(--spacing-sm);
+    font-style: italic;
+}
+
+.logoMain {
+    width: 120px;
+    height: 120px;
+    object-fit: contain;
+}
