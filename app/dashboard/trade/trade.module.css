@@ -1,0 +1,331 @@
+.container {
+    padding: 20px;
+    padding-bottom: 100px;
+    min-height: 100vh;
+    background-color: #ffffff;
+    color: #333;
+}
+
+/* Search Bar */
+.searchContainer {
+    position: relative;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.searchInputWrapper {
+    position: relative;
+    flex: 1;
+}
+
+.searchIcon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #999;
+}
+
+.searchInput {
+    width: 100%;
+    padding: 10px 10px 10px 40px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+}
+
+.filterIcon {
+    color: #666;
+    cursor: pointer;
+}
+
+/* List Headers */
+.listHeader {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 12px 10px 12px;
+    margin-bottom: 5px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #333;
+}
+
+.headerName {
+    flex: 2;
+}
+
+.headerLatest {
+    flex: 1;
+    text-align: right;
+}
+
+.headerChange {
+    flex: 1;
+    text-align: right;
+}
+
+/* Stock List */
+.stockList {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.stockItem {
+    border: 1px solid #f0f0f0;
+    border-radius: 8px;
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+    cursor: pointer;
+}
+
+.stockInfo {
+    flex: 2;
+    display: flex;
+    flex-direction: column;
+}
+
+.stockName {
+    font-size: 16px;
+    font-weight: 500;
+    color: #333;
+    margin-bottom: 4px;
+}
+
+.stockSymbol {
+    font-size: 12px;
+    color: #999;
+}
+
+.stockLatest {
+    flex: 1;
+    text-align: right;
+    font-size: 16px;
+    font-weight: 500;
+    color: #333;
+    /* Or dynamic color */
+}
+
+/* Detail Overlay */
+.overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 50;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    /* Slide up */
+}
+
+.detailCard {
+    width: 100%;
+    height: 95%;
+    /* Almost full screen */
+    background-color: #e0e0e0;
+    border-radius: 24px 24px 0 0;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    position: relative;
+    padding-bottom: 100px;
+}
+
+.detailHeader {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.backBtn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 5px;
+    margin-right: 15px;
+}
+
+.detailTitle {
+    text-align: center;
+    flex: 1;
+}
+
+.detailName {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.detailSymbol {
+    font-size: 13px;
+    color: #666;
+    margin-top: 2px;
+}
+
+.separator {
+    height: 3px;
+    background-color: #777;
+    margin-bottom: 20px;
+    border-radius: 2px;
+}
+
+/* Detail Grid Specs */
+.detailGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 20px;
+    margin-bottom: 24px;
+}
+
+.detailRow {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 700;
+    color: #222;
+}
+
+.detailLabel {
+    color: #222;
+}
+
+.detailValue {
+    color: #222;
+}
+
+
+/* Chart Container */
+.chartContainer {
+    width: 100%;
+    height: 250px;
+    margin-bottom: 24px;
+    background-color: #fff;
+    /* Slight contrast or white to make chart pop */
+    border-radius: 12px;
+    overflow: hidden;
+    padding: 10px;
+}
+
+.addPosBtn {
+    background-color: #5c6bc0;
+    color: white;
+    width: 150px;
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    align-self: center;
+    /* Center horizontally in flex col */
+    margin-top: auto;
+}
+
+/* Buy Modal */
+.modalOverlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 100;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.modalContent {
+    background-color: #f0f0f0;
+    border-radius: 20px;
+    padding: 25px;
+    width: 100%;
+    max-width: 300px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+}
+
+.closeModalAbs {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.infoRow {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    /* Use space-between for Label : Value layout? No, mockup centers them roughly or has specific layout */
+    margin-bottom: 15px;
+    font-weight: 700;
+    font-size: 16px;
+    color: #000;
+    align-items: center;
+}
+
+/* Mockup shows:
+   Latest Price : [value]
+   Buy Quantity : [value] (Wait, mockup has Buy Quantity label then input maybe? Or text content "Buy Quantity :")
+*/
+.buyLabel {
+    margin-right: 10px;
+}
+
+.buyNextBtn {
+    background-color: #5c6bc0;
+    color: white;
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    margin-top: 20px;
+}
+
+/* Success Modal specific */
+.successCircle {
+    width: 140px;
+    height: 140px;
+    background-color: #80deea;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 20px;
+    margin-top: 10px;
+}
+
+.successTitle {
+    font-size: 24px;
+    font-weight: 800;
+    color: #2c3e50;
+    margin-bottom: 5px;
+}
+
+.successSub {
+    font-size: 20px;
+    font-weight: 700;
+    color: #2c3e50;
+    margin-bottom: 20px;
+    text-align: center;
+}

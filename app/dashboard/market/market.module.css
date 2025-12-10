@@ -1,0 +1,385 @@
+.container {
+    padding: 20px;
+    padding-bottom: 100px;
+    /* Space for BottomNav */
+    min-height: 100vh;
+    background-color: #ffffff;
+    color: #333;
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.title {
+    font-size: 32px;
+    font-weight: 800;
+    color: #ccc;
+    /* Light gray title as per mockup */
+    margin: 0;
+}
+
+.listHeader {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 12px 12px 12px;
+    font-size: 14px;
+    color: #999;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.headerName {
+    flex: 2;
+    text-align: left;
+}
+
+.headerLatest {
+    flex: 1;
+    text-align: right;
+}
+
+.headerChange {
+    flex: 1;
+    text-align: right;
+}
+
+.stockList {
+    display: flex;
+    flex-direction: column;
+}
+
+.stockItem {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 12px;
+    border-bottom: 1px solid #f0f0f0;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.stockItem:active {
+    background-color: #f9f9f9;
+}
+
+.stockInfo {
+    flex: 2;
+    display: flex;
+    flex-direction: column;
+}
+
+.stockName {
+    font-size: 16px;
+    font-weight: 600;
+    color: #333;
+}
+
+.stockSymbol {
+    font-size: 12px;
+    color: #999;
+    margin-top: 4px;
+}
+
+.stockLatest {
+    flex: 1;
+    text-align: right;
+    font-size: 16px;
+    font-weight: 500;
+    color: #333;
+}
+
+.stockChange {
+    flex: 1;
+    text-align: right;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.greenText {
+    color: #00bfa5;
+}
+
+.redText {
+    color: #ff5252;
+}
+
+/* Detail Modal/Overlay */
+.overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.3);
+    z-index: 50;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    /* Slide up from bottom or just center */
+}
+
+.detailCard {
+    width: 100%;
+    height: 100%;
+    /* Full screen mostly */
+    background-color: #e0e0e0;
+    /* Gray background from mock */
+    border-radius: 20px 20px 0 0;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow-y: auto;
+    padding-bottom: 120px;
+    /* Space for action buttons if fixed, or just safe area */
+}
+
+/* Detail Header */
+.detailHeader {
+    display: flex;
+    align-items: center;
+    margin-bottom: 24px;
+    position: relative;
+}
+
+.backButton {
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    position: absolute;
+    left: 0;
+}
+
+.stockTitleContainer {
+    flex: 1;
+    text-align: center;
+}
+
+.detailStockName {
+    font-size: 20px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.detailStockSymbol {
+    font-size: 12px;
+    color: #666;
+    margin-top: 2px;
+}
+
+.divider {
+    height: 2px;
+    background-color: #888;
+    margin: 12px 0 24px 0;
+    border-radius: 1px;
+}
+
+
+/* Stats Grid */
+.statsGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 32px;
+}
+
+.gridCol {
+    display: flex;
+    flex-direction: column;
+}
+
+.statRow {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    font-size: 14px;
+    /* Adjustment for better fit */
+    font-weight: 600;
+    color: #222;
+}
+
+.statLabel {
+    color: #555;
+    font-weight: 500;
+}
+
+.statValue {
+    text-align: right;
+}
+
+/* Action Buttons */
+.actionArea {
+    display: flex;
+    gap: 16px;
+    margin-top: 40px;
+    height: 120px;
+    /* Ensure height for the buttons to fill */
+}
+
+.sellBtnContainer {
+    flex: 1;
+}
+
+.rightBtnsContainer {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.actionBtn {
+    background-color: #5c6bc0;
+    /* Periwinkle blue from image */
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 0;
+    /* Remove padding to let flex center it vertically if needed, or use flexbox */
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+    /* Fill container */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    transition: transform 0.1s;
+}
+
+.actionBtn:active {
+    transform: scale(0.98);
+}
+
+/* Confirmation Modal */
+.modalOverlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 100;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.modalContent {
+    background-color: white;
+    border-radius: 20px;
+    padding: 30px;
+    width: 100%;
+    max-width: 320px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+
+.closeModalBtn {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.modalTitle {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 20px 0 30px 0;
+    color: #000;
+}
+
+.confirmSellBtn {
+    background-color: #5c6bc0;
+    color: white;
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+}
+
+/* Success State */
+.successIcon {
+    width: 120px;
+    height: 120px;
+    background-color: #80deea;
+    /* Light cyan circle */
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.successCheck {
+    color: white;
+}
+
+.successText {
+    font-size: 24px;
+    font-weight: 800;
+    color: #2c3e50;
+    margin-bottom: 8px;
+}
+
+.accountCredited {
+    font-size: 14px;
+    color: #2c3e50;
+    font-weight: 600;
+}
+
+/* Input specific styles */
+.modalDescription {
+    font-size: 16px;
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: 24px;
+    color: #333;
+    line-height: 1.4;
+    padding: 0 10px;
+}
+
+.quantityInput {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 18px;
+    text-align: center;
+    margin-bottom: 24px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.quantityInput:focus {
+    border-color: #5c6bc0;
+}
+
+.nextBtn {
+    background-color: #5c6bc0;
+    color: white;
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 6px rgba(92, 107, 192, 0.3);
+}
