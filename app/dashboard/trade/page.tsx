@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Search, Filter, ArrowLeft, Check } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import styles from './trade.module.css';
+import { apiPost } from '@/lib/api';
 
 const CandlestickChart = dynamic(() => import('@/components/CandlestickChart'), {
     ssr: false,
@@ -17,16 +18,35 @@ interface Stock {
     latestPrice: number;
     change: number;
     changePercent: number;
-    // ... other mock fields for detail
+    open?: number;
+    high?: number;
+    low?: number;
+    volume?: string;
+    turnover?: string;
+    pe?: number;
+    pb?: number;
+    amplitude?: number;
+    marketCap?: string;
+}
+
+interface KlineData {
+    time: string;
+    open: number;
+    high: number;
+    low: number;
+    close: number;
+    volume: number;
 }
 
 export default function TradePage() {
     const [searchTerm, setSearchTerm] = useState('');
     const [stocks, setStocks] = useState<Stock[]>([]);
     const [selectedStock, setSelectedStock] = useState<Stock | null>(null);
+    const [klineData, setKlineData] = useState<KlineData[]>([]);
     const [showBuyModal, setShowBuyModal] = useState(false);
     const [showSuccess, setShowSuccess] = useState(false);
     const [buyQty, setBuyQty] = useState('');
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         fetchMarketStocks();
@@ -34,13 +54,32 @@ export default function TradePage() {
 
     const fetchMarketStocks = async () => {
         try {
+            setLoading(true);
             const res = await fetch('/api/market/all');
             if (res.ok) {
                 const data = await res.json();
-                setStocks(data);
+                if (Array.isArray(data)) {
+                    setStocks(data);
+                }
             }
         } catch (e) {
             console.error('Fetch error', e);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const fetchKlineData = async (code: string) => {
+        try {
+            const res = await fetch(`/api/market/kline/${code}?period=daily&days=60`);
+            if (res.ok) {
+                const data = await res.json();
+                if (Array.isArray(data)) {
+                    setKlineData(data);
+                }
+            }
+        } catch (e) {
+            console.error('Fetch kline error', e);
         }
     };
 
@@ -53,15 +92,19 @@ export default function TradePage() {
         );
     }, [stocks, searchTerm]);
 
-    const handleStockClick = (s: Stock) => {
+    const handleStockClick = async (s: Stock) => {
         setSelectedStock(s);
         setShowBuyModal(false);
         setShowSuccess(false);
         setBuyQty('');
+        setKlineData([]);
+        // 获取 K 线数据
+        await fetchKlineData(s.symbol);
     };
 
     const handleBack = () => {
         setSelectedStock(null);
+        setKlineData([]);
     };
 
     const handleAddPositionClick = () => {
@@ -77,14 +120,16 @@ export default function TradePage() {
         }
 
         try {
-            const res = await fetch('/api/market/buy', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    stockId: selectedStock.id,
-                    quantity: qty,
-                    price: selectedStock.latestPrice
-                })
+            const res = await apiPost('/api/market/buy', {
+                stockId: selectedStock.symbol,
+                quantity: qty,
+                price: selectedStock.latestPrice,
+                stockInfo: {
+                    name: selectedStock.name,
+                    symbol: selectedStock.symbol,
+                    change: selectedStock.change,
+                    changePercent: selectedStock.changePercent,
+                }
             });
 
             if (res.ok) {
@@ -102,8 +147,36 @@ export default function TradePage() {
 
     const handleCloseSuccess = () => {
         setShowSuccess(false);
-        setSelectedStock(null); // Go back to list
+        setSelectedStock(null);
     };
+
+    // 格式化数值
+    const formatVolume = (volume: string | number | undefined): string => {
+        if (!volume) return '--';
+        if (typeof volume === 'string') {
+            if (volume.includes('亿') || volume.includes('万')) {
+                return volume;
+            }
+            volume = parseFloat(volume);
+        }
+        if (isNaN(volume)) return '--';
+        if (volume >= 100000000) {
+            return (volume / 100000000).toFixed(2) + '亿';
+        } else if (volume >= 10000) {
+            return (volume / 10000).toFixed(2) + '万';
+        }
+        return volume.toFixed(2);
+    };
+
+    if (loading) {
+        return (
+            <div className={styles.container}>
+                <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '50vh' }}>
+                    <p>加载股票数据中...</p>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className={styles.container}>
@@ -136,9 +209,9 @@ export default function TradePage() {
                             <span className={styles.stockName}>{stock.name}</span>
                             <span className={styles.stockSymbol}>{stock.symbol}</span>
                         </div>
-                        <div className={styles.stockLatest}>{stock.latestPrice.toFixed(2)}</div>
+                        <div className={styles.stockLatest}>{stock.latestPrice?.toFixed(2) || '--'}</div>
                         <div className={styles.stockChange} style={{ color: stock.change >= 0 ? '#00bfa5' : '#ff5252' }}>
-                            {stock.changePercent.toFixed(2)}%
+                            {stock.change >= 0 ? '+' : ''}{stock.changePercent?.toFixed(2) || '0.00'}%
                         </div>
                     </div>
                 ))}
@@ -154,7 +227,7 @@ export default function TradePage() {
                                 <ArrowLeft size={28} color="#000" strokeWidth={2.5} />
                             </button>
                             <div className={styles.detailTitle}>
-                                <div className={styles.detailName}>STOCK NAME</div>
+                                <div className={styles.detailName}>{selectedStock.name}</div>
                                 <div className={styles.detailSymbol}>{selectedStock.symbol}</div>
                             </div>
                         </div>
@@ -165,52 +238,51 @@ export default function TradePage() {
                         <div className={styles.detailGrid}>
                             <div className={styles.detailRow}>
                                 <span className={styles.detailLabel}>Open</span>
-                                <span className={styles.detailValue}>{(selectedStock.latestPrice * 0.99).toFixed(2)}</span>
+                                <span className={styles.detailValue}>{selectedStock.open?.toFixed(2) || '--'}</span>
                             </div>
                             <div className={styles.detailRow}>
-                                <span className={styles.detailLabel}>Total Volume</span>
-                                <span className={styles.detailValue}>291.5M</span>
+                                <span className={styles.detailLabel}>Volume</span>
+                                <span className={styles.detailValue}>{formatVolume(selectedStock.volume)}</span>
                             </div>
                             <div className={styles.detailRow}>
                                 <span className={styles.detailLabel}>Highest</span>
-                                <span className={styles.detailValue}>{(selectedStock.latestPrice * 1.02).toFixed(2)}</span>
+                                <span className={styles.detailValue}>{selectedStock.high?.toFixed(2) || '--'}</span>
                             </div>
                             <div className={styles.detailRow}>
                                 <span className={styles.detailLabel}>Turnover</span>
-                                <span className={styles.detailValue}>1.35B</span>
+                                <span className={styles.detailValue}>{formatVolume(selectedStock.turnover)}</span>
                             </div>
                             <div className={styles.detailRow}>
                                 <span className={styles.detailLabel}>Lowest</span>
-                                <span className={styles.detailValue}>{(selectedStock.latestPrice * 0.98).toFixed(2)}</span>
+                                <span className={styles.detailValue}>{selectedStock.low?.toFixed(2) || '--'}</span>
                             </div>
                             <div className={styles.detailRow}>
                                 <span className={styles.detailLabel}>Amplitude</span>
-                                <span className={styles.detailValue}>2.45%</span>
+                                <span className={styles.detailValue}>{selectedStock.amplitude?.toFixed(2) || '--'}%</span>
                             </div>
                             <div className={styles.detailRow}>
                                 <span className={styles.detailLabel}>P/E Ratio</span>
-                                <span className={styles.detailValue}>12.5</span>
+                                <span className={styles.detailValue}>{selectedStock.pe?.toFixed(2) || '--'}</span>
                             </div>
                             <div className={styles.detailRow}>
                                 <span className={styles.detailLabel}>Market Cap</span>
-                                <span className={styles.detailValue}>3.2T</span>
+                                <span className={styles.detailValue}>{formatVolume(selectedStock.marketCap)}</span>
                             </div>
                             <div className={styles.detailRow}>
                                 <span className={styles.detailLabel}>P/B Ratio</span>
-                                <span className={styles.detailValue}>1.4</span>
+                                <span className={styles.detailValue}>{selectedStock.pb?.toFixed(2) || '--'}</span>
                             </div>
                             <div className={styles.detailRow}>
                                 <span className={styles.detailLabel}>Latest</span>
-                                <span className={styles.detailValue}>{selectedStock.latestPrice.toFixed(2)}</span>
+                                <span className={styles.detailValue}>{selectedStock.latestPrice?.toFixed(2) || '--'}</span>
                             </div>
                         </div>
 
                         <div className={styles.separator}></div>
 
-
                         {/* Chart */}
                         <div className={styles.chartContainer}>
-                            <CandlestickChart />
+                            <CandlestickChart data={klineData} />
                         </div>
 
                         {/* Add Position Button */}
@@ -231,7 +303,7 @@ export default function TradePage() {
 
                         <div className={styles.infoRow} style={{ marginTop: '20px' }}>
                             <span>Latest Price :</span>
-                            <span>{selectedStock.latestPrice.toFixed(2)}</span>
+                            <span>{selectedStock.latestPrice?.toFixed(2) || '--'}</span>
                         </div>
                         <div className={styles.infoRow}>
                             <span className={styles.buyLabel}>Buy Quantity :</span>

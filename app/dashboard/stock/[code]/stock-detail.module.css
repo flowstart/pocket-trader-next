@@ -98,4 +98,74 @@
     color: #333;
     letter-spacing: 1px;
     text-transform: uppercase;
+    display: block;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.priceSection {
+    text-align: center;
+    margin-bottom: var(--spacing-md);
+}
+
+.currentPrice {
+    font-size: 36px;
+    font-weight: 800;
+}
+
+.priceChange {
+    font-size: 16px;
+    font-weight: 600;
+    margin-left: 10px;
+}
+
+.green {
+    color: #26a69a;
+}
+
+.red {
+    color: #ef5350;
+}
+
+.loadingContainer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 50vh;
+    color: #666;
+}
+
+.errorContainer {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 50vh;
+    color: #666;
+    gap: 20px;
+}
+
+.errorContainer button {
+    padding: 10px 20px;
+    background: #333;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.noData {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 200px;
+    color: #999;
+}
+
+.chartLoading {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 250px;
+    color: #999;
 }

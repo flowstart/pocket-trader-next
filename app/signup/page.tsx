@@ -31,6 +31,7 @@ export default function SignUp() {
         setLoading(true);
 
         try {
+            // 1. 先注册用户
             const res = await fetch('/api/auth/register', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -44,6 +45,22 @@ export default function SignUp() {
 
             if (!res.ok) {
                 throw new Error(data.message || 'Something went wrong');
+            }
+
+            // 2. 发送验证码邮件
+            const codeRes = await fetch('/api/auth/send-code', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    email: formData.email,
+                    type: 'register'
+                }),
+            });
+
+            if (!codeRes.ok) {
+                const codeData = await codeRes.json();
+                console.error('Failed to send verification code:', codeData.message);
+                // 即使发送失败也跳转，用户可以在验证页面重新发送
             }
 
             // Store email for verification step

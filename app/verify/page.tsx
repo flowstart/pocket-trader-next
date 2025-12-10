@@ -7,10 +7,11 @@ import styles from './verify.module.css';
 
 export default function Verify() {
     const router = useRouter();
-    const [code, setCode] = useState(['', '', '', '']);
+    const [code, setCode] = useState(['', '', '', '', '', '']); // 6 位验证码
     const [timeLeft, setTimeLeft] = useState(60);
-    const [error, setError] = useState(false); // Show modal if true
+    const [error, setError] = useState(false);
     const [loading, setLoading] = useState(false);
+    const [resending, setResending] = useState(false);
     const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
     useEffect(() => {
@@ -21,14 +22,15 @@ export default function Verify() {
     }, []);
 
     const handleChange = (index: number, value: string) => {
-        if (value.length > 1) return; // Only allow 1 char
+        // 只允许数字
+        if (value && !/^\d$/.test(value)) return;
 
         const newCode = [...code];
         newCode[index] = value;
         setCode(newCode);
 
         // Auto focus next
-        if (value && index < 3) {
+        if (value && index < 5) {
             inputRefs.current[index + 1]?.focus();
         }
     };
@@ -39,9 +41,21 @@ export default function Verify() {
         }
     };
 
+    const handlePaste = (e: React.ClipboardEvent) => {
+        e.preventDefault();
+        const pastedData = e.clipboardData.getData('text').slice(0, 6);
+        if (/^\d+$/.test(pastedData)) {
+            const newCode = pastedData.split('').concat(['', '', '', '', '', '']).slice(0, 6);
+            setCode(newCode);
+            // Focus last filled input
+            const lastIndex = Math.min(pastedData.length - 1, 5);
+            inputRefs.current[lastIndex]?.focus();
+        }
+    };
+
     const handleVerify = async () => {
         const fullCode = code.join('');
-        if (fullCode.length !== 4) return;
+        if (fullCode.length !== 6) return;
 
         setLoading(true);
         try {
@@ -49,11 +63,11 @@ export default function Verify() {
             const res = await fetch('/api/auth/verify', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email, code: fullCode }),
+                body: JSON.stringify({ email, code: fullCode, type: 'register' }),
             });
 
             if (!res.ok) {
-                setError(true); // Show error modal
+                setError(true);
             } else {
                 router.push('/success');
             }
@@ -61,6 +75,33 @@ export default function Verify() {
             setError(true);
         } finally {
             setLoading(false);
+        }
+    };
+
+    const handleResendCode = async () => {
+        if (timeLeft > 0 || resending) return;
+
+        setResending(true);
+        try {
+            const email = localStorage.getItem('registrationEmail');
+            const res = await fetch('/api/auth/send-code', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, type: 'register' }),
+            });
+
+            if (res.ok) {
+                setTimeLeft(60); // 重置倒计时
+                setCode(['', '', '', '', '', '']); // 清空输入
+                alert('Verification code sent successfully!');
+            } else {
+                const data = await res.json();
+                alert(data.message || 'Failed to send code');
+            }
+        } catch (err) {
+            alert('Failed to send code');
+        } finally {
+            setResending(false);
         }
     };
 
@@ -75,7 +116,7 @@ export default function Verify() {
             <main className={styles.content}>
                 <h1 className={styles.title}>Verify Account</h1>
                 <p className={styles.subtitle}>
-                    Enter 4-digit Code code we have sent to your email.
+                    Enter 6-digit code we have sent to your email.
                 </p>
 
                 <div className={styles.codeContainer}>
@@ -84,26 +125,37 @@ export default function Verify() {
                             key={index}
                             ref={(el) => { inputRefs.current[index] = el }}
                             type="text"
+                            inputMode="numeric"
                             maxLength={1}
                             value={digit}
                             onChange={(e) => handleChange(index, e.target.value)}
                             onKeyDown={(e) => handleKeyDown(index, e)}
+                            onPaste={index === 0 ? handlePaste : undefined}
                             className={styles.codeInput}
                         />
                     ))}
                 </div>
 
                 <div className={styles.timerText}>
-                    This season will end in {timeLeft} seconds.
+                    {timeLeft > 0 
+                        ? `Code expires in ${timeLeft} seconds.`
+                        : 'Code expired. Please request a new one.'
+                    }
                 </div>
                 <div className={styles.resendText}>
-                    Did&apos;t get code? <span className={styles.link}>Recent Code</span>
+                    Didn&apos;t get code?{' '}
+                    <span 
+                        className={`${styles.link} ${timeLeft > 0 ? styles.disabled : ''}`}
+                        onClick={handleResendCode}
+                    >
+                        {resending ? 'Sending...' : 'Resend Code'}
+                    </span>
                 </div>
 
                 <button
                     className={styles.submitBtn}
                     onClick={handleVerify}
-                    disabled={loading || code.join('').length !== 4}
+                    disabled={loading || code.join('').length !== 6}
                 >
                     {loading ? 'Verifying...' : 'Continue'}
                 </button>
@@ -115,18 +167,18 @@ export default function Verify() {
                     <div className={styles.modalCard}>
                         <div className={styles.modalHeader}>
                             <Info size={20} />
-                            <span>Code wrong !</span>
+                            <span>Invalid Code!</span>
                             <button className={styles.closeBtn} onClick={() => setError(false)}>
                                 <X size={20} />
                             </button>
                         </div>
                         <div className={styles.modalBody}>
                             <p>
-                                You have entered the wrong code. Please check your email and re-enter.
+                                The code you entered is invalid or expired. Please check your email and try again.
                             </p>
                         </div>
                         <button className={styles.modalBtn} onClick={() => setError(false)}>
-                            Back
+                            Try Again
                         </button>
                     </div>
                 </div>

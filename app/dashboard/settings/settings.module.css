@@ -112,9 +112,16 @@
 .amount {
   font-size: 40px;
   font-weight: 500;
-  color: #FF3B30;
-  /* Red for numbers as per screenshot */
+  color: var(--color-text-heading);
   margin: 0;
+}
+
+.amount.red {
+  color: #FF3B30;
+}
+
+.amount.green {
+  color: #00C853;
 }
 
 .actionContainer {

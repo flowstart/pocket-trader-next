@@ -1,6 +1,9 @@
+/**
+ * 持久化存储 - 使用 Prisma + SQLite
+ * 支持多用户，每个用户独立的持仓和余额
+ */
 
-// Simple in-memory store for demo purposes
-// In a real app, this would be a database
+import { prisma } from '@/lib/prisma';
 
 export interface Stock {
     id: string;
@@ -13,78 +16,289 @@ export interface Stock {
     cost: number;
 }
 
-let stocks: Stock[] = [
-    { id: '1', name: 'NVIDIA', symbol: 'NVDA', latestPrice: 135.58, change: 2.34, changePercent: 1.75, qty: 10, cost: 110.00 },
-    { id: '2', name: 'Apple', symbol: 'AAPL', latestPrice: 224.23, change: -1.12, changePercent: -0.50, qty: 15, cost: 200.50 },
-    { id: '3', name: 'Tesla', symbol: 'TSLA', latestPrice: 238.45, change: 5.67, changePercent: 2.43, qty: 5, cost: 245.00 },
-    { id: '4', name: 'Microsoft', symbol: 'MSFT', latestPrice: 410.32, change: 1.23, changePercent: 0.30, qty: 8, cost: 380.00 },
-    { id: '5', name: 'Amazon', symbol: 'AMZN', latestPrice: 185.12, change: -0.56, changePercent: -0.30, qty: 20, cost: 170.00 },
-];
+// ============ 用户操作 ============
 
+/**
+ * 根据 email 获取用户 ID
+ */
+export async function getUserIdByEmail(email: string): Promise<string | null> {
+    const user = await prisma.user.findUnique({
+        where: { email },
+        select: { id: true }
+    });
+    return user?.id || null;
+}
 
-// Market Data (HSCEI Constituents Mock)
-// These represent the "Available to Trade" stocks
-export const MARKET_STOCKS: Stock[] = [
-    { id: '101', name: 'TENCENT', symbol: '00700', latestPrice: 380.20, change: 1.5, changePercent: 0.39, qty: 0, cost: 0 },
-    { id: '102', name: 'ALIBABA', symbol: '09988', latestPrice: 72.50, change: -0.80, changePercent: -1.09, qty: 0, cost: 0 },
-    { id: '103', name: 'MEITUAN', symbol: '03690', latestPrice: 168.30, change: 2.10, changePercent: 1.26, qty: 0, cost: 0 },
-    { id: '104', name: 'XIAOMI', symbol: '01810', latestPrice: 19.40, change: 0.20, changePercent: 1.04, qty: 0, cost: 0 },
-    { id: '105', name: 'BYD COMPANY', symbol: '01211', latestPrice: 245.60, change: 5.40, changePercent: 2.25, qty: 0, cost: 0 },
-    { id: '106', name: 'CHINA MOBILE', symbol: '00941', latestPrice: 68.90, change: 0.10, changePercent: 0.15, qty: 0, cost: 0 },
-    { id: '107', name: 'HSBC HOLDINGS', symbol: '00005', latestPrice: 62.15, change: -0.25, changePercent: -0.40, qty: 0, cost: 0 },
-    { id: '108', name: 'HKEX', symbol: '00388', latestPrice: 288.40, change: -3.20, changePercent: -1.10, qty: 0, cost: 0 },
-    { id: '109', name: 'AIA', symbol: '01299', latestPrice: 58.70, change: 0.50, changePercent: 0.86, qty: 0, cost: 0 },
-    { id: '110', name: 'PING AN', symbol: '02318', latestPrice: 35.80, change: -0.10, changePercent: -0.28, qty: 0, cost: 0 },
-];
+/**
+ * 获取用户信息
+ */
+export async function getUserByEmail(email: string) {
+    return prisma.user.findUnique({
+        where: { email }
+    });
+}
 
-let userBalance = 10000.00; // Initial balance
+// ============ 持仓操作 ============
 
-export const getStocks = () => stocks; // Returns Portfolio
-export const getMarketStocks = () => MARKET_STOCKS; // Returns All Tradable Stocks
+/**
+ * 获取用户的所有持仓
+ */
+export async function getStocks(userId: string): Promise<Stock[]> {
+    const portfolios = await prisma.portfolio.findMany({
+        where: { userId },
+        orderBy: { createdAt: 'desc' }
+    });
+    
+    return portfolios.map(p => ({
+        id: p.symbol,
+        name: p.name,
+        symbol: p.symbol,
+        latestPrice: p.latestPrice,
+        change: p.change,
+        changePercent: p.changePercent,
+        qty: p.qty,
+        cost: p.cost
+    }));
+}
 
-export const updateStock = (id: string, updates: Partial<Stock>) => {
-    stocks = stocks.map(p => p.id === id ? { ...p, ...updates } : p);
-    return stocks.find(p => p.id === id);
-};
-
-export const addStockToPortfolio = (marketStockId: string, qty: number, price: number) => {
-    // Check if already in portfolio
-    const marketStock = MARKET_STOCKS.find(s => s.id === marketStockId);
-    if (!marketStock) return null;
-
-    // Check if we already own it (by symbol roughly, or if we use consistent IDs)
-    // Here our IDs are different: 1..5 for mock portfolio, 101..110 for market.
-    // In real app, IDs should be consistent (Asset ID).
-    // Let's search by Symbol in portfolio
-    const existing = stocks.find(s => s.symbol === marketStock.symbol);
-
-    if (existing) {
-        // Update existing
-        const cost = price * qty;
-        const oldTotalCost = existing.qty * existing.cost;
-        const newQty = existing.qty + qty;
-        const newAvgCost = (oldTotalCost + cost) / newQty;
-
-        return updateStock(existing.id, { qty: newQty, cost: newAvgCost });
-    } else {
-        // Add new
-        const newStock: Stock = {
-            ...marketStock,
-            id: Math.random().toString(36).substr(2, 9), // Generate new ID for portfolio entry
-            qty: qty,
-            cost: price
+/**
+ * 更新持仓中的股票
+ */
+export async function updateStock(userId: string, symbol: string, updates: Partial<Stock>): Promise<Stock | null> {
+    try {
+        const updated = await prisma.portfolio.update({
+            where: { 
+                userId_symbol: { userId, symbol }
+            },
+            data: {
+                ...(updates.name && { name: updates.name }),
+                ...(updates.qty !== undefined && { qty: updates.qty }),
+                ...(updates.cost !== undefined && { cost: updates.cost }),
+                ...(updates.latestPrice !== undefined && { latestPrice: updates.latestPrice }),
+                ...(updates.change !== undefined && { change: updates.change }),
+                ...(updates.changePercent !== undefined && { changePercent: updates.changePercent }),
+            }
+        });
+        
+        return {
+            id: updated.symbol,
+            name: updated.name,
+            symbol: updated.symbol,
+            latestPrice: updated.latestPrice,
+            change: updated.change,
+            changePercent: updated.changePercent,
+            qty: updated.qty,
+            cost: updated.cost
         };
-        stocks.push(newStock);
-        return newStock;
+    } catch {
+        return null;
     }
 }
 
-export const deleteStock = (id: string) => {
-    stocks = stocks.filter(s => s.id !== id);
+/**
+ * 添加股票到持仓（支持增加已有持仓）
+ */
+export async function addStockToPortfolio(
+    userId: string,
+    stockId: string, 
+    qty: number, 
+    price: number, 
+    stockInfo?: Partial<Stock>
+): Promise<Stock | null> {
+    const symbol = stockId.padStart(5, '0');
+    
+    try {
+        // 检查是否已在持仓中
+        const existing = await prisma.portfolio.findUnique({
+            where: { userId_symbol: { userId, symbol } }
+        });
+
+        if (existing) {
+            // 更新现有持仓
+            const cost = price * qty;
+            const oldTotalCost = existing.qty * existing.cost;
+            const newQty = existing.qty + qty;
+            const newAvgCost = (oldTotalCost + cost) / newQty;
+
+            const updated = await prisma.portfolio.update({
+                where: { userId_symbol: { userId, symbol } },
+                data: {
+                    qty: newQty,
+                    cost: newAvgCost,
+                    latestPrice: price,
+                    change: stockInfo?.change || existing.change,
+                    changePercent: stockInfo?.changePercent || existing.changePercent
+                }
+            });
+
+            return {
+                id: updated.symbol,
+                name: updated.name,
+                symbol: updated.symbol,
+                latestPrice: updated.latestPrice,
+                change: updated.change,
+                changePercent: updated.changePercent,
+                qty: updated.qty,
+                cost: updated.cost
+            };
+        } else {
+            // 添加新持仓
+            const created = await prisma.portfolio.create({
+                data: {
+                    userId,
+                    symbol,
+                    name: stockInfo?.name || `股票${symbol}`,
+                    qty,
+                    cost: price,
+                    latestPrice: price,
+                    change: stockInfo?.change || 0,
+                    changePercent: stockInfo?.changePercent || 0
+                }
+            });
+
+            return {
+                id: created.symbol,
+                name: created.name,
+                symbol: created.symbol,
+                latestPrice: created.latestPrice,
+                change: created.change,
+                changePercent: created.changePercent,
+                qty: created.qty,
+                cost: created.cost
+            };
+        }
+    } catch (error) {
+        console.error('Error adding stock to portfolio:', error);
+        return null;
+    }
 }
 
-export const getUserBalance = () => userBalance;
-export const updateUserBalance = (amount: number) => {
-    userBalance += amount;
-    return userBalance;
+/**
+ * 删除持仓
+ */
+export async function deleteStock(userId: string, symbol: string): Promise<void> {
+    const paddedSymbol = symbol.padStart(5, '0');
+    try {
+        await prisma.portfolio.delete({
+            where: { userId_symbol: { userId, symbol: paddedSymbol } }
+        });
+    } catch {
+        // 忽略不存在的记录
+    }
+}
+
+/**
+ * 根据代码查找用户持仓
+ */
+export async function findStockInPortfolio(userId: string, symbol: string): Promise<Stock | null> {
+    const paddedSymbol = symbol.padStart(5, '0');
+    
+    const portfolio = await prisma.portfolio.findUnique({
+        where: { userId_symbol: { userId, symbol: paddedSymbol } }
+    });
+    
+    if (!portfolio) return null;
+    
+    return {
+        id: portfolio.symbol,
+        name: portfolio.name,
+        symbol: portfolio.symbol,
+        latestPrice: portfolio.latestPrice,
+        change: portfolio.change,
+        changePercent: portfolio.changePercent,
+        qty: portfolio.qty,
+        cost: portfolio.cost
+    };
+}
+
+// ============ 余额操作 ============
+
+const DEFAULT_BALANCE = 100000; // 初始余额 10 万
+
+/**
+ * 获取用户余额
+ */
+export async function getUserBalance(userId: string): Promise<number> {
+    const user = await prisma.user.findUnique({
+        where: { id: userId },
+        select: { balance: true }
+    });
+    
+    return user?.balance ?? DEFAULT_BALANCE;
+}
+
+/**
+ * 更新用户余额
+ */
+export async function updateUserBalance(userId: string, amount: number): Promise<number> {
+    const user = await prisma.user.update({
+        where: { id: userId },
+        data: { 
+            balance: { increment: amount }
+        },
+        select: { balance: true }
+    });
+    
+    return user.balance;
+}
+
+// ============ 交易记录操作 ============
+
+export interface TradeRecordData {
+    symbol: string;
+    name: string;
+    type: 'BUY' | 'SELL' | 'ADD' | 'TRIM';
+    qty: number;
+    price: number;
+    amount: number;
+}
+
+/**
+ * 添加交易记录
+ */
+export async function addTradeRecord(userId: string, record: TradeRecordData): Promise<void> {
+    await prisma.tradeRecord.create({
+        data: {
+            userId,
+            symbol: record.symbol,
+            name: record.name,
+            type: record.type,
+            qty: record.qty,
+            price: record.price,
+            amount: record.amount
+        }
+    });
+}
+
+/**
+ * 获取用户的所有交易记录
+ */
+export async function getTradeRecords(userId: string) {
+    return prisma.tradeRecord.findMany({
+        where: { userId },
+        orderBy: { createdAt: 'desc' }
+    });
+}
+
+/**
+ * 按日期分组获取用户的交易记录
+ */
+export async function getTradeRecordsByDate(userId: string) {
+    const records = await prisma.tradeRecord.findMany({
+        where: { userId },
+        orderBy: { createdAt: 'desc' }
+    });
+    
+    // 按日期分组
+    const grouped: Record<string, typeof records> = {};
+    
+    for (const record of records) {
+        const dateKey = record.createdAt.toISOString().split('T')[0];
+        if (!grouped[dateKey]) {
+            grouped[dateKey] = [];
+        }
+        grouped[dateKey].push(record);
+    }
+    
+    return grouped;
 }

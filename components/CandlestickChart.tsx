@@ -3,58 +3,29 @@
 import React, { useEffect, useRef } from 'react';
 import { createChart, ColorType, IChartApi, CandlestickSeries } from 'lightweight-charts';
 
+interface KlineData {
+    time: string;
+    open: number;
+    high: number;
+    low: number;
+    close: number;
+    volume?: number;
+}
+
 interface ChartProps {
-    data?: { time: string; open: number; high: number; low: number; close: number }[];
-    colors?: {
-        backgroundColor?: string;
-        lineColor?: string;
-        textColor?: string;
-        areaTopColor?: string;
-        areaBottomColor?: string;
-    };
+    data?: KlineData[];
+    height?: number;
 }
 
-// Generate some mock history data for demo if none provided
-function generateData(startPrice: number, count: number) {
-    const res = [];
-    let time = new Date(Date.now() - count * 24 * 60 * 60 * 1000); // Start days ago
-    let lastClose = startPrice;
-
-    for (let i = 0; i < count; i++) {
-        const open = lastClose;
-        // Random daily move
-        const volatility = startPrice * 0.02;
-        const change = (Math.random() - 0.5) * volatility;
-        const close = open + change;
-        const high = Math.max(open, close) + Math.random() * volatility * 0.5;
-        const low = Math.min(open, close) - Math.random() * volatility * 0.5;
-
-        // Format Date YYYY-MM-DD
-        const timeStr = time.toISOString().split('T')[0];
-
-        res.push({
-            time: timeStr,
-            open: parseFloat(open.toFixed(2)),
-            high: parseFloat(high.toFixed(2)),
-            low: parseFloat(low.toFixed(2)),
-            close: parseFloat(close.toFixed(2)),
-        });
-
-        lastClose = close;
-        time.setDate(time.getDate() + 1);
-    }
-    return res;
-}
-
-export default function CandlestickChart({ data }: ChartProps) {
+export default function CandlestickChart({ data, height = 250 }: ChartProps) {
     const chartContainerRef = useRef<HTMLDivElement>(null);
     const chartRef = useRef<IChartApi | null>(null);
 
-    // Initial Data Generation (Memoized roughly or generated once)
-    const chartData = data || generateData(150, 60);
-
     useEffect(() => {
         if (!chartContainerRef.current) return;
+
+        // 如果没有数据，不渲染图表
+        if (!data || data.length === 0) return;
 
         const handleResize = () => {
             chartRef.current?.applyOptions({ width: chartContainerRef.current!.clientWidth });
@@ -66,7 +37,7 @@ export default function CandlestickChart({ data }: ChartProps) {
                 textColor: '#333',
             },
             width: chartContainerRef.current.clientWidth,
-            height: 250,
+            height: height,
             grid: {
                 vertLines: { visible: false },
                 horzLines: { color: '#eee' },
@@ -89,7 +60,8 @@ export default function CandlestickChart({ data }: ChartProps) {
             wickDownColor: '#ef5350',
         });
 
-        candlestickSeries.setData(chartData);
+        // 使用传入的真实数据
+        candlestickSeries.setData(data);
 
         // Fit Content
         chart.timeScale().fitContent();
@@ -100,12 +72,30 @@ export default function CandlestickChart({ data }: ChartProps) {
             window.removeEventListener('resize', handleResize);
             chart.remove();
         };
-    }, [chartData]);
+    }, [data, height]);
+
+    if (!data || data.length === 0) {
+        return (
+            <div
+                style={{
+                    width: '100%',
+                    height: `${height}px`,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: '#999',
+                    fontSize: '14px',
+                }}
+            >
+                暂无 K 线数据
+            </div>
+        );
+    }
 
     return (
         <div
             ref={chartContainerRef}
-            style={{ width: '100%', height: '250px', position: 'relative' }}
+            style={{ width: '100%', height: `${height}px`, position: 'relative' }}
         />
     );
 }

@@ -98,3 +98,45 @@
     font-weight: 600;
     color: var(--color-text-heading);
 }
+
+.itemPrice.green,
+.totalRow .green {
+    color: #00C853;
+}
+
+.itemPrice.red,
+.totalRow .red {
+    color: #FF3B30;
+}
+
+.emptyState {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--color-text-heading);
+}
+
+.grandTotal {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--color-text-heading);
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-lg);
+    margin-top: var(--spacing-lg);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+}
+
+.grandTotal .green {
+    color: #00C853;
+}
+
+.grandTotal .red {
+    color: #FF3B30;
+}
+
+.card + .card {
+    margin-top: var(--spacing-lg);
+}

@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { ArrowLeft, Check } from 'lucide-react';
 import styles from './market.module.css';
+import { apiGet, apiPost } from '@/lib/api';
 
 // Mock Data Types
 interface Stock {
@@ -37,7 +38,7 @@ export default function MarketPage() {
 
     const fetchStocks = async () => {
         try {
-            const res = await fetch('/api/market');
+            const res = await apiGet('/api/market');
             if (res.ok) {
                 const data = await res.json();
                 setStocks(data);
@@ -94,14 +95,11 @@ export default function MarketPage() {
         }
 
         try {
-            const res = await fetch('/api/market/trade', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    stockId: selectedStock.id,
-                    type,
-                    quantity: qty
-                })
+            // 使用 symbol 作为 stockId
+            const res = await apiPost('/api/market/trade', {
+                stockId: selectedStock.symbol,
+                type,
+                quantity: qty
             });
 
             if (res.ok) {

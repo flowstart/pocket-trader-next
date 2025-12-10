@@ -38,20 +38,23 @@
 .codeContainer {
     display: flex;
     justify-content: space-between;
+    gap: 8px;
     margin-bottom: var(--spacing-xl);
 }
 
 .codeInput {
-    width: 64px;
-    height: 64px;
+    width: 48px;
+    height: 56px;
     background-color: #E0F7FA;
     /* Light cyan from screenshot */
     border: none;
     border-radius: var(--radius-md);
-    font-size: 24px;
+    font-size: 22px;
     text-align: center;
     color: var(--color-text-heading);
     font-weight: 700;
+    flex: 1;
+    max-width: 56px;
 }
 
 .codeInput:focus {
@@ -76,6 +79,12 @@
     font-weight: 600;
     cursor: pointer;
     text-decoration: underline;
+}
+
+.link.disabled {
+    color: #999;
+    cursor: not-allowed;
+    text-decoration: none;
 }
 
 .submitBtn {

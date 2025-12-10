@@ -190,3 +190,72 @@
     font-weight: 500;
     font-size: 15px;
 }
+
+/* Loading & Error States */
+.loadingContainer {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 60vh;
+    gap: 20px;
+    color: #666;
+}
+
+.loadingSpinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid #eee;
+    border-top-color: #333;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.errorContainer {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 60vh;
+    gap: 20px;
+    padding: 20px;
+    text-align: center;
+}
+
+.errorText {
+    color: #666;
+    font-size: 16px;
+}
+
+.retryBtn {
+    padding: 12px 24px;
+    background: #333;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.retryBtn:hover {
+    background: #444;
+}
+
+.hintText {
+    color: #999;
+    font-size: 14px;
+    margin-top: 10px;
+}
+
+.hintText code {
+    background: #f5f5f5;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-family: monospace;
+}

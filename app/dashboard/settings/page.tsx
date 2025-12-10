@@ -5,16 +5,41 @@ import { useRouter } from 'next/navigation';
 import { User, PenLine, Check } from 'lucide-react';
 import styles from './settings.module.css';
 import EditProfileModal from '@/components/EditProfileModal';
+import { apiGet } from '@/lib/api';
+
+interface UserStats {
+  balance: number;
+  totalMarketValue: number;
+  totalAssets: number;
+  totalPL: number;
+  plRatio: number;
+  positionCount: number;
+  yesterdayPL: number;
+}
 
 export default function Settings() {
   const router = useRouter();
   const [user, setUser] = useState({ name: 'Name', avatar: '' });
+  const [stats, setStats] = useState<UserStats | null>(null);
   const [showEditModal, setShowEditModal] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetchProfile();
+    fetchStats();
   }, []);
+
+  const fetchStats = async () => {
+    try {
+      const res = await apiGet('/api/user/stats');
+      if (res.ok) {
+        const data = await res.json();
+        setStats(data);
+      }
+    } catch (error) {
+      console.error('Error fetching stats:', error);
+    }
+  };
 
   const fetchProfile = async () => {
     try {
@@ -110,15 +135,21 @@ export default function Settings() {
       <div className={styles.statsContainer}>
         <div className={styles.statCard}>
           <h3>Total assets:</h3>
-          <p className={styles.amount}>$00.00</p>
+          <p className={styles.amount}>
+            ${stats?.totalAssets?.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || '0.00'}
+          </p>
         </div>
         <div className={styles.statCard}>
           <h3>Total profit and loss:</h3>
-          <p className={`${styles.amount} ${styles.red}`}>$00.00</p>
+          <p className={`${styles.amount} ${(stats?.totalPL || 0) >= 0 ? styles.green : styles.red}`}>
+            {(stats?.totalPL || 0) >= 0 ? '+' : ''}${stats?.totalPL?.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || '0.00'}
+          </p>
         </div>
         <div className={styles.statCard}>
-          <h3>Yesterday profit and loss:</h3>
-          <p className={`${styles.amount} ${styles.red}`}>$00.00</p>
+          <h3>Cash balance:</h3>
+          <p className={styles.amount}>
+            ${stats?.balance?.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || '0.00'}
+          </p>
         </div>
       </div>
 

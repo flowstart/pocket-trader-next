@@ -16,7 +16,62 @@ model User {
   password  String
   name      String?
   avatar    String? // Storing Base64 for simplicity
+  balance   Float    @default(100000) // 用户余额
   isVerified Boolean @default(false)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  
+  // 关联
+  portfolios   Portfolio[]
+  tradeRecords TradeRecord[]
+}
+
+// 用户持仓
+model Portfolio {
+  id          String   @id @default(uuid())
+  userId      String            // 用户 ID
+  symbol      String            // 股票代码，如 00700
+  name        String            // 股票名称
+  qty         Float             // 持仓数量
+  cost        Float             // 平均成本
+  latestPrice Float   @default(0) // 最新价格
+  change      Float   @default(0) // 涨跌额
+  changePercent Float @default(0) // 涨跌幅
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  user        User     @relation(fields: [userId], references: [id])
+  
+  @@unique([userId, symbol]) // 每个用户的每只股票唯一
+  @@index([userId])
+}
+
+// 交易记录
+model TradeRecord {
+  id        String   @id @default(uuid())
+  userId    String            // 用户 ID
+  symbol    String            // 股票代码
+  name      String            // 股票名称
+  type      String            // BUY, SELL, ADD, TRIM
+  qty       Float             // 交易数量
+  price     Float             // 交易价格
+  amount    Float             // 交易金额
+  createdAt DateTime @default(now())
+  
+  user      User     @relation(fields: [userId], references: [id])
+  
+  @@index([userId])
+}
+
+// 邮箱验证码
+model VerificationCode {
+  id        String   @id @default(uuid())
+  email     String
+  code      String
+  type      String   @default("register") // register, reset-password
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([email, type])
 }

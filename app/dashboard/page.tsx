@@ -1,36 +1,119 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Compass } from 'lucide-react';
 import styles from './dashboard.module.css';
 
-// Mock Data for HSCEI
-const HSCEI_DATA = {
-  price: 9155.89,
-  change: -172.51,
-  changePercent: -1.85,
-  open: 9261.58,
-  high: 9274.50,
-  prevClose: 9328.40,
-  low: 9154.46,
-  volume: '623.11亿',
-};
+interface HSCEIData {
+  code: string;
+  name: string;
+  price: number;
+  change: number;
+  changePercent: number;
+  open: number;
+  high: number;
+  low: number;
+  prevClose: number;
+  volume: string;
+}
 
-// Mock Data for Constituents
-const STOCKS = [
-  { code: '00386', name: '中国石油化工股份', price: 4.430, change: 0.000, changePercent: 0.00 },
-  { code: '03968', name: '招商银行', price: 51.400, change: -0.100, changePercent: -0.19 },
-  { code: '00857', name: '中国石油股份', price: 8.830, change: -0.020, changePercent: -0.23 },
-  { code: '00753', name: '中国国航', price: 6.430, change: -0.020, changePercent: -0.31 },
-  { code: '00939', name: '建设银行', price: 4.880, change: -0.030, changePercent: -0.61 },
-  { code: '01398', name: '工商银行', price: 3.980, change: -0.030, changePercent: -0.75 },
-  { code: '01288', name: '农业银行', price: 2.880, change: -0.020, changePercent: -0.69 },
-  { code: '03988', name: '中国银行', price: 2.780, change: -0.020, changePercent: -0.71 },
-];
+interface Stock {
+  id: string;
+  symbol: string;
+  name: string;
+  latestPrice: number;
+  change: number;
+  changePercent: number;
+}
 
 export default function Dashboard() {
   const router = useRouter();
+  const [hsceiData, setHsceiData] = useState<HSCEIData | null>(null);
+  const [stocks, setStocks] = useState<Stock[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetchData();
+    // 每 60 秒刷新一次数据
+    const interval = setInterval(fetchData, 60000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const fetchData = async () => {
+    try {
+      // 并行获取 HSCEI 指数和成分股数据
+      const [hsceiRes, stocksRes] = await Promise.all([
+        fetch('/api/market/hscei'),
+        fetch('/api/market/all')
+      ]);
+
+      if (hsceiRes.ok) {
+        const hscei = await hsceiRes.json();
+        setHsceiData(hscei);
+      }
+
+      if (stocksRes.ok) {
+        const stocksData = await stocksRes.json();
+        if (Array.isArray(stocksData)) {
+          setStocks(stocksData);
+        }
+      }
+
+      setError(null);
+    } catch (e) {
+      console.error('Fetch error:', e);
+      setError('无法连接到行情服务，请确保 Python 服务已启动');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // 格式化成交量/成交额
+  const formatVolume = (volume: string | number): string => {
+    if (typeof volume === 'string') {
+      // 如果已经是格式化的字符串（如 "623.11亿"），直接返回
+      if (volume.includes('亿') || volume.includes('万')) {
+        return volume;
+      }
+      volume = parseFloat(volume);
+    }
+    if (isNaN(volume)) return '0';
+    if (volume >= 100000000) {
+      return (volume / 100000000).toFixed(2) + '亿';
+    } else if (volume >= 10000) {
+      return (volume / 10000).toFixed(2) + '万';
+    }
+    return volume.toFixed(2);
+  };
+
+  if (loading) {
+    return (
+      <div className={styles.container}>
+        <div className={styles.loadingContainer}>
+          <div className={styles.loadingSpinner}></div>
+          <p>加载行情数据中...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error && !hsceiData) {
+    return (
+      <div className={styles.container}>
+        <div className={styles.errorContainer}>
+          <p className={styles.errorText}>{error}</p>
+          <button className={styles.retryBtn} onClick={fetchData}>
+            重试
+          </button>
+          <p className={styles.hintText}>
+            请在终端运行：<br />
+            <code>cd services/stock-api && python main.py</code>
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.container}>
@@ -44,19 +127,19 @@ export default function Dashboard() {
         <div className={styles.marketStats}>
           <div className={styles.statRow}>
             <span className={styles.label}>Open</span>
-            <span className={styles.value}>{HSCEI_DATA.open.toFixed(2)}</span>
+            <span className={styles.value}>{hsceiData?.open?.toFixed(2) || '--'}</span>
             <span className={styles.label}>Highest</span>
-            <span className={styles.value}>{HSCEI_DATA.high.toFixed(2)}</span>
+            <span className={styles.value}>{hsceiData?.high?.toFixed(2) || '--'}</span>
           </div>
           <div className={styles.statRow}>
             <span className={styles.label}>Close</span>
-            <span className={styles.value}>{HSCEI_DATA.prevClose.toFixed(2)}</span>
+            <span className={styles.value}>{hsceiData?.prevClose?.toFixed(2) || '--'}</span>
             <span className={styles.label}>Lowest</span>
-            <span className={styles.value}>{HSCEI_DATA.low.toFixed(2)}</span>
+            <span className={styles.value}>{hsceiData?.low?.toFixed(2) || '--'}</span>
           </div>
           <div className={styles.volumeRow}>
             <span className={styles.label}>Total Volume</span>
-            <span className={styles.value}>{HSCEI_DATA.volume}</span>
+            <span className={styles.value}>{formatVolume(hsceiData?.volume || '0')}</span>
           </div>
         </div>
 
@@ -65,10 +148,10 @@ export default function Dashboard() {
 
       {/* Main Index Price */}
       <div className={styles.priceSection}>
-        <div className={styles.mainPrice}>{HSCEI_DATA.price.toFixed(2)}</div>
-        <div className={`${styles.priceChange} ${HSCEI_DATA.change >= 0 ? styles.green : styles.red}`}>
-          <span>{HSCEI_DATA.change.toFixed(2)}</span>
-          <span>{HSCEI_DATA.changePercent.toFixed(2)}%</span>
+        <div className={styles.mainPrice}>{hsceiData?.price?.toFixed(2) || '--'}</div>
+        <div className={`${styles.priceChange} ${(hsceiData?.change || 0) >= 0 ? styles.green : styles.red}`}>
+          <span>{(hsceiData?.change || 0) >= 0 ? '+' : ''}{hsceiData?.change?.toFixed(2) || '0.00'}</span>
+          <span>{(hsceiData?.changePercent || 0) >= 0 ? '+' : ''}{hsceiData?.changePercent?.toFixed(2) || '0.00'}%</span>
         </div>
       </div>
 
@@ -81,21 +164,21 @@ export default function Dashboard() {
         </div>
 
         <div className={styles.stockList}>
-          {STOCKS.map((stock) => (
+          {stocks.map((stock) => (
             <div
-              key={stock.code}
+              key={stock.id}
               className={styles.stockItem}
-              onClick={() => router.push(`/dashboard/stock/${stock.code}`)}
+              onClick={() => router.push(`/dashboard/stock/${stock.symbol}`)}
             >
               <div className={styles.stockInfo}>
                 <div className={styles.stockName}>{stock.name}</div>
-                <div className={styles.stockCode}>{stock.code}</div>
+                <div className={styles.stockCode}>{stock.symbol}</div>
               </div>
               <div className={`${styles.stockPrice} ${stock.change >= 0 ? styles.greenText : styles.redText}`}>
-                {stock.price.toFixed(3)}
+                {stock.latestPrice?.toFixed(3) || '--'}
               </div>
               <div className={`${styles.stockChange} ${stock.change >= 0 ? styles.greenText : styles.redText}`}>
-                {stock.changePercent.toFixed(2)}%
+                {stock.change >= 0 ? '+' : ''}{stock.changePercent?.toFixed(2) || '0.00'}%
               </div>
             </div>
           ))}
