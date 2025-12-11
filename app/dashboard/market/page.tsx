@@ -97,9 +97,9 @@ export default function MarketPage() {
         try {
             // 使用 symbol 作为 stockId
             const res = await apiPost('/api/market/trade', {
-                stockId: selectedStock.symbol,
-                type,
-                quantity: qty
+                    stockId: selectedStock.symbol,
+                    type,
+                    quantity: qty
             });
 
             if (res.ok) {

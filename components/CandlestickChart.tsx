@@ -96,6 +96,7 @@ export default function CandlestickChart({ data, height = 250 }: ChartProps) {
         <div
             ref={chartContainerRef}
             style={{ width: '100%', height: `${height}px`, position: 'relative' }}
+            className="tv-chart-container"
         />
     );
 }

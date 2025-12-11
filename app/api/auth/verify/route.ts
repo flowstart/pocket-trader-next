@@ -49,9 +49,9 @@ export async function POST(req: Request) {
 
             if (user) {
                 await prisma.user.update({
-                    where: { email },
+            where: { email },
                     data: { isVerified: true }
-                });
+        });
             }
         }
 

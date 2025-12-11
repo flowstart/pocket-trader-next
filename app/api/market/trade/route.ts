@@ -58,7 +58,7 @@ export async function POST(request: NextRequest) {
             qty: newQty,
             cost: newAvgCost
         });
-        
+
         if (updated) {
             updatedStock = updated;
         }

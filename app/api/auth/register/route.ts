@@ -18,17 +18,33 @@ export async function POST(req: Request) {
             where: { email },
         });
 
-        if (existingUser) {
-            return NextResponse.json(
-                { message: 'User already exists' },
-                { status: 400 }
-            );
-        }
-
         // Hash password
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        // Create user
+        if (existingUser) {
+            // 如果用户已验证，不允许重新注册
+            if (existingUser.isVerified) {
+                return NextResponse.json(
+                    { message: 'This email is already registered. Please login instead.' },
+                    { status: 400 }
+                );
+            }
+            
+            // 用户存在但未验证，允许更新密码继续注册流程
+            await prisma.user.update({
+                where: { email },
+                data: {
+                    password: hashedPassword,
+                },
+            });
+
+            return NextResponse.json(
+                { message: 'Registration continued. Please verify your email.' },
+                { status: 200 }
+            );
+        }
+
+        // Create new user
         await prisma.user.create({
             data: {
                 email,

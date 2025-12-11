@@ -121,15 +121,15 @@ export default function TradePage() {
 
         try {
             const res = await apiPost('/api/market/buy', {
-                stockId: selectedStock.symbol,
-                quantity: qty,
-                price: selectedStock.latestPrice,
-                stockInfo: {
-                    name: selectedStock.name,
-                    symbol: selectedStock.symbol,
-                    change: selectedStock.change,
-                    changePercent: selectedStock.changePercent,
-                }
+                    stockId: selectedStock.symbol,
+                    quantity: qty,
+                    price: selectedStock.latestPrice,
+                    stockInfo: {
+                        name: selectedStock.name,
+                        symbol: selectedStock.symbol,
+                        change: selectedStock.change,
+                        changePercent: selectedStock.changePercent,
+                    }
             });
 
             if (res.ok) {

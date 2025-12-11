@@ -108,24 +108,24 @@ export async function addStockToPortfolio(
     const symbol = stockId.padStart(5, '0');
     
     try {
-        // 检查是否已在持仓中
+    // 检查是否已在持仓中
         const existing = await prisma.portfolio.findUnique({
             where: { userId_symbol: { userId, symbol } }
         });
 
-        if (existing) {
-            // 更新现有持仓
-            const cost = price * qty;
-            const oldTotalCost = existing.qty * existing.cost;
-            const newQty = existing.qty + qty;
-            const newAvgCost = (oldTotalCost + cost) / newQty;
+    if (existing) {
+        // 更新现有持仓
+        const cost = price * qty;
+        const oldTotalCost = existing.qty * existing.cost;
+        const newQty = existing.qty + qty;
+        const newAvgCost = (oldTotalCost + cost) / newQty;
 
             const updated = await prisma.portfolio.update({
                 where: { userId_symbol: { userId, symbol } },
                 data: {
-                    qty: newQty,
-                    cost: newAvgCost,
-                    latestPrice: price,
+            qty: newQty, 
+            cost: newAvgCost,
+            latestPrice: price,
                     change: stockInfo?.change || existing.change,
                     changePercent: stockInfo?.changePercent || existing.changePercent
                 }
@@ -141,17 +141,17 @@ export async function addStockToPortfolio(
                 qty: updated.qty,
                 cost: updated.cost
             };
-        } else {
-            // 添加新持仓
+    } else {
+        // 添加新持仓
             const created = await prisma.portfolio.create({
                 data: {
                     userId,
                     symbol,
-                    name: stockInfo?.name || `股票${symbol}`,
+            name: stockInfo?.name || `股票${symbol}`,
                     qty,
                     cost: price,
-                    latestPrice: price,
-                    change: stockInfo?.change || 0,
+            latestPrice: price,
+            change: stockInfo?.change || 0,
                     changePercent: stockInfo?.changePercent || 0
                 }
             });
@@ -165,7 +165,7 @@ export async function addStockToPortfolio(
                 changePercent: created.changePercent,
                 qty: created.qty,
                 cost: created.cost
-            };
+        };
         }
     } catch (error) {
         console.error('Error adding stock to portfolio:', error);

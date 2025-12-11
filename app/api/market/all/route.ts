@@ -25,7 +25,7 @@ export async function GET() {
             cacheTimestamp = now;
         }
         
-        return NextResponse.json(stocks);
+    return NextResponse.json(stocks);
     } catch (error: any) {
         console.error('[API] Failed to fetch stocks:', error);
         

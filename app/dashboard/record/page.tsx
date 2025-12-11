@@ -109,7 +109,7 @@ export default function RecordInquiry() {
             </div>
 
             {filteredRecords.length === 0 ? (
-                <div className={styles.card}>
+            <div className={styles.card}>
                     <div className={styles.emptyState}>
                         <p>No trade records yet.</p>
                         <p style={{ fontSize: '14px', color: '#999' }}>
@@ -120,14 +120,14 @@ export default function RecordInquiry() {
             ) : (
                 filteredRecords.map((day) => (
                     <div key={day.date} className={styles.card}>
-                        <div className={styles.cardHeader}>
+                <div className={styles.cardHeader}>
                             <span>{formatDate(day.date)}</span>
-                        </div>
+                </div>
 
-                        <div className={styles.list}>
+                <div className={styles.list}>
                             {day.records.map((record) => (
                                 <div key={record.id} className={styles.listItem}>
-                                    <div className={styles.itemInfo}>
+                            <div className={styles.itemInfo}>
                                         <div className={styles.itemName}>{record.name}</div>
                                         <div className={styles.itemTicker}>
                                             {record.symbol} · {record.type} · {record.qty} shares
@@ -140,14 +140,14 @@ export default function RecordInquiry() {
                                     }`}>
                                         {record.type === 'SELL' || record.type === 'TRIM' ? '+' : '-'}
                                         ${record.amount.toFixed(2)}
-                                    </div>
-                                </div>
-                            ))}
+                            </div>
                         </div>
+                    ))}
+                </div>
 
-                        <div className={styles.divider}></div>
+                <div className={styles.divider}></div>
 
-                        <div className={styles.totalRow}>
+                <div className={styles.totalRow}>
                             <span>Day Total</span>
                             <span className={day.total >= 0 ? styles.green : styles.red}>
                                 {day.total >= 0 ? '+' : ''}${day.total.toFixed(2)}

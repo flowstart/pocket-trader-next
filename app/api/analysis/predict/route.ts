@@ -249,7 +249,7 @@ function generateSimplePrediction(lastClose: number, count: number): PredictionR
         const volatility = lastClose * 0.015;
         const change = (Math.random() - 0.4) * volatility;
         currentPrice += change;
-        
+
         const nextDate = getNextTradingDay();
         
         predictions.push({
@@ -265,7 +265,7 @@ function generateSimplePrediction(lastClose: number, count: number): PredictionR
 export async function POST(request: Request) {
     try {
         const { stockId, historyLastClose, klineData } = await request.json();
-        
+
         let prediction: PredictionResult[];
         
         if (klineData && Array.isArray(klineData) && klineData.length > 0) {
@@ -281,9 +281,9 @@ export async function POST(request: Request) {
         const lastPrice = prediction[prediction.length - 1]?.value || 0;
         const overallChange = ((lastPrice - (historyLastClose || firstPrice)) / (historyLastClose || firstPrice) * 100).toFixed(2);
         const avgConfidence = (prediction.reduce((sum, p) => sum + p.confidence, 0) / prediction.length).toFixed(2);
-        
-        return NextResponse.json({
-            success: true,
+
+    return NextResponse.json({
+        success: true,
             model: 'Kronos-Simulator-v1',
             stockId,
             prediction,

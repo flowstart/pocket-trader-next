@@ -92,3 +92,8 @@ ol {
   width: 0px;
   background: transparent;
 }
+
+/* 隐藏 TradingView 水印 */
+.tv-chart-container a[target="_blank"] {
+  display: none !important;
+}

@@ -25,6 +25,14 @@ export async function POST(req: Request) {
             );
         }
 
+        // 检查用户是否已验证邮箱
+        if (!user.isVerified) {
+            return NextResponse.json(
+                { message: 'Please verify your email before logging in', requireVerification: true, email: user.email },
+                { status: 403 }
+            );
+        }
+
         // Verify password
         const isValid = await bcrypt.compare(password, user.password);
 

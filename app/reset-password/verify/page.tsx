@@ -70,8 +70,8 @@ export default function VerifyReset() {
             });
 
             if (res.ok) {
-                router.push('/reset-password/new-password');
-            } else {
+            router.push('/reset-password/new-password');
+        } else {
                 setShowErrorModal(true);
             }
         } catch (err) {

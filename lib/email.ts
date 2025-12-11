@@ -1,13 +1,31 @@
 /**
- * 邮件发送服务 - 使用 Resend
+ * 邮件发送服务
+ * 当前使用：QQ邮箱 SMTP
+ * 备选方案：Resend（需要验证域名）
  */
 
-import { Resend } from 'resend';
+import nodemailer from 'nodemailer';
+// import { Resend } from 'resend';  // 保留 Resend，后续可切换
 
-const resend = new Resend('re_94uUU4Ef_2PdFJyBQ6PJZPXXHhStLJpsp');
+// ============ QQ邮箱 SMTP 配置（当前使用） ============
+const QQ_EMAIL = '975652006@qq.com';
+const QQ_AUTH_CODE = 'lhjkkdyutyjabbgd';
 
-// 发件人地址（Resend 免费版需要使用 onboarding@resend.dev 或已验证的域名）
-const FROM_EMAIL = 'Gold Compass <onboarding@resend.dev>';
+const transporter = nodemailer.createTransport({
+    host: 'smtp.qq.com',
+    port: 465,
+    secure: true, // 使用 SSL
+    auth: {
+        user: QQ_EMAIL,
+        pass: QQ_AUTH_CODE,
+    },
+});
+
+const FROM_EMAIL = `Gold Compass <${QQ_EMAIL}>`;
+
+// ============ Resend 配置（备选，需要验证域名） ============
+// const resend = new Resend('re_94uUU4Ef_2PdFJyBQ6PJZPXXHhStLJpsp');
+// const FROM_EMAIL = 'Gold Compass <onboarding@resend.dev>';
 
 /**
  * 生成 6 位随机验证码
@@ -57,19 +75,30 @@ export async function sendVerificationEmail(
         `;
 
     try {
-        const { error } = await resend.emails.send({
+        // 使用 QQ邮箱 SMTP 发送
+        await transporter.sendMail({
             from: FROM_EMAIL,
-            to: [to],
+            to: to,
             subject,
             html,
         });
 
-        if (error) {
-            console.error('Resend error:', error);
-            return { success: false, error: error.message };
-        }
-
+        console.log(`[Email] Verification code sent to ${to}`);
         return { success: true };
+
+        // ============ Resend 发送方式（备选） ============
+        // const { error } = await resend.emails.send({
+        //     from: FROM_EMAIL,
+        //     to: [to],
+        //     subject,
+        //     html,
+        // });
+        // if (error) {
+        //     console.error('Resend error:', error);
+        //     return { success: false, error: error.message };
+        // }
+        // return { success: true };
+
     } catch (error) {
         console.error('Email send error:', error);
         return { success: false, error: 'Failed to send email' };

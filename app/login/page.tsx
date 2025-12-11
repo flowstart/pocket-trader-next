@@ -12,7 +12,7 @@ export default function Login() {
         password: '',
     });
     const [loading, setLoading] = useState(false);
-    const [modalState, setModalState] = useState<'none' | 'success' | 'error'>('none');
+    const [modalState, setModalState] = useState<'none' | 'success' | 'error' | 'verify'>('none');
     const [errorMessage, setErrorMessage] = useState('');
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -34,8 +34,14 @@ export default function Login() {
             const data = await res.json();
 
             if (!res.ok) {
+                // 检查是否需要验证邮箱
+                if (data.requireVerification) {
+                    localStorage.setItem('registrationEmail', data.email || formData.email);
+                    setModalState('verify');
+                } else {
                 setErrorMessage(data.message || 'Login failed');
                 setModalState('error');
+                }
             } else {
                 // Save email to localStorage so other pages can identify the user
                 localStorage.setItem('registrationEmail', formData.email);
@@ -124,18 +130,37 @@ export default function Login() {
                     <div className={styles.errorModalCard}>
                         <div className={styles.modalHeader}>
                             <Info size={20} />
-                            <span>Password wrong !</span>
+                            <span>Login Failed</span>
                             <button className={styles.closeBtn} onClick={() => setModalState('none')}>
                                 <X size={20} />
                             </button>
                         </div>
                         <div className={styles.modalBody}>
-                            <p>
-                                Please check if the password has been entered correctly.
-                            </p>
+                            <p>{errorMessage || 'Please check your email and password.'}</p>
                         </div>
                         <button className={styles.modalBtn} onClick={() => setModalState('none')}>
                             Back
+                        </button>
+                    </div>
+                </div>
+            )}
+
+            {/* Verification Required Modal */}
+            {modalState === 'verify' && (
+                <div className={styles.modalOverlay}>
+                    <div className={styles.errorModalCard}>
+                        <div className={styles.modalHeader}>
+                            <Info size={20} />
+                            <span>Email Not Verified</span>
+                            <button className={styles.closeBtn} onClick={() => setModalState('none')}>
+                                <X size={20} />
+                            </button>
+                        </div>
+                        <div className={styles.modalBody}>
+                            <p>Please verify your email address before logging in.</p>
+                        </div>
+                        <button className={styles.modalBtn} onClick={() => router.push('/verify')}>
+                            Go to Verify
                         </button>
                     </div>
                 </div>
